@@ -1,7 +1,9 @@
 import { Product, Order, Customer, RegistrationData, LoginCredentials, AuthUser } from './types';
 
 // Use HTTP in development to avoid certificate issues
-const API_URL = 'http://localhost:5000';
+//const API_URL = 'http://localhost:5000';
+const API_URL = 'https://6jmhvnsk-5000.inc1.devtunnels.ms/';
+
 
 // Helper function to handle fetch with proper error handling
 const fetchWithErrorHandling = async (url: string, options?: RequestInit) => {
@@ -56,19 +58,34 @@ export const fetchProducts = async (): Promise<Product[]> => {
       throw new Error('Failed to fetch products');
     }
     
-    return data.map((product: any) => ({
-      id: product.product_id.toString(),
-      name: product.name,
-      description: product.description || '',
-      longDescription: product.description || '',
-      price: parseFloat(product.price),
-      category: product.category,
-      image: product.image_data ? `data:image/jpeg;base64,${product.image_data}` : "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2532&q=80",
-      quantity: parseFloat(product.quantity),
-      inStock: product.status === 'in_stock',
-      ingredients: [],
-      allergens: []
-    }));
+    return data.map((product: any) => {
+      // Define size options for all products
+      const sizeOptions = [
+        { size: '8*10', price: 4999 },
+        { size: '10*12', price: 5999 },
+        { size: '15*12', price: 8999 },
+        { size: '14*18', price: 9999 },
+        { size: '20*16', price: 14999 },
+        { size: '24*18', price: 24999 },
+        { size: '24*30', price: 34999 },
+        { size: '48*36', price: 124999 }
+      ];
+      
+      return {
+        id: product.product_id.toString(),
+        name: product.name,
+        description: product.description || '',
+        longDescription: product.description || '',
+        price: parseFloat(product.price),
+        category: product.category,
+        image: product.image_data ? `data:image/jpeg;base64,${product.image_data}` : "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2532&q=80",
+        quantity: parseFloat(product.quantity),
+        inStock: product.status === 'in_stock',
+        ingredients: [],
+        allergens: [],
+        sizeOptions
+      };
+    });
   } catch (error) {
     console.error('Error fetching products:', error);
     return [];
@@ -126,7 +143,7 @@ export const registerUser = async (userData: RegistrationData): Promise<{ messag
 // Order-related API calls
 export const placeOrder = async (orderData: {
   email: string;
-  items: { product_id: string; quantity: number; price: number }[];
+  items: { product_id: string; quantity: number; price: number; size: string }[];
   total_price: number;
   delivery_type: 'delivery' | 'pickup';
   delivery_address?: string;
@@ -139,7 +156,8 @@ export const placeOrder = async (orderData: {
     const formattedItems = orderData.items.map(item => ({
       product_id: parseInt(item.product_id),
       quantity: item.quantity,
-      price: item.price
+      price: item.price,
+      size: item.size
     }));
 
     const response = await fetchWithErrorHandling(`${API_URL}/orders`, {

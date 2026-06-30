@@ -177,8 +177,8 @@ const OrderConfirmation = () => {
               </div>
             </div>
             
-            <div className="space-y-4">
-              {/* Delivery information */}
+            {/* Delivery/Pickup Information and Estimated Date - Commented out as per user request */}
+            {/* <div className="space-y-4">
               <div className="flex items-start">
                 {order.deliveryMethod === 'delivery' ? (
                   <Truck className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" />
@@ -197,7 +197,6 @@ const OrderConfirmation = () => {
                 </div>
               </div>
               
-              {/* Estimated delivery/pickup date */}
               <div className="flex items-start">
                 <Calendar className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" />
                 <div>
@@ -209,7 +208,7 @@ const OrderConfirmation = () => {
                   </p>
                 </div>
               </div>
-            </div>
+            </div> */}
           </div>
           
           <div className="mt-8 text-center">

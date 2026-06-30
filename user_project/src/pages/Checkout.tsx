@@ -179,7 +179,8 @@ const Checkout = () => {
       const formattedItems = cartItems.map((item) => ({
         product_id: item.product.id,
         quantity: item.quantity,
-        price: item.product.price,
+        price: item.selectedPrice || item.product.price,
+        size: item.selectedSize || '',
       }));
 
       // Create order object with the email instead of user_id as per updated backend
@@ -247,7 +248,8 @@ const Checkout = () => {
 
             <h1 className="text-5xl font-serif mb-12">Checkout</h1>
 
-            {isOrderOver1000 && (
+            {/* Advance Payment Notification - Commented out as per user request */}
+            {/* {isOrderOver1000 && (
               <Alert className="mb-8 bg-amber-50 border-amber-200">
                 <AlertCircle className="h-5 w-5 text-amber-600" />
                 <AlertTitle className="text-amber-800 font-medium text-lg">Advance Payment Required</AlertTitle>
@@ -255,10 +257,10 @@ const Checkout = () => {
                   For orders over ₹1000, a 50% advance payment is required before we start baking your order.
                 </AlertDescription>
               </Alert>
-            )}
+            )} */}
 
-            {/* Add shipping information display */}
-            {deliveryMethod === 'delivery' && customerInfo.address.postalCode && (
+            {/* Shipping Information Display - Commented out as per user request */}
+            {/* {deliveryMethod === 'delivery' && customerInfo.address.postalCode && (
               <Alert className="mb-6">
                 <Info className="h-5 w-5" />
                 <AlertTitle>Delivery Zone: {shippingInfo.zoneName}</AlertTitle>
@@ -267,7 +269,7 @@ const Checkout = () => {
                   {shippingInfo.charge === 0 && ' (Free Shipping)'}
                 </AlertDescription>
               </Alert>
-            )}
+            )} */}
 
             <div className="grid gap-12 md:grid-cols-[1fr,400px]">
               <div className="space-y-10">
@@ -371,7 +373,8 @@ const Checkout = () => {
                       Delivery Address
                       <span className="text-red-500 ml-1">*</span>
                     </h2>
-                    <MapAddress
+                    {/* MapAddress Component - Commented out as per user request */}
+                    {/* <MapAddress
                       initialAddress={customerInfo.address}
                       onAddressSelect={(address) =>
                         setCustomerInfo((prev) => ({
@@ -387,9 +390,9 @@ const Checkout = () => {
                           },
                         }))
                       }
-                    />
+                    /> */}
                     
-                    <div className="grid gap-6 mt-6">
+                    <div className="grid gap-6">
                       <div>
                         <label className="block text-lg font-medium mb-2">
                           Street Address
@@ -408,7 +411,7 @@ const Checkout = () => {
                             !customerInfo.address.street ? 'border-red-300' : 'border-border'
                           } text-lg`}
                           required
-                          placeholder="Enter your street address"
+                          placeholder="Door No./Plot No., Street Name, Landmarks (e.g., Near Temple, Opposite School, Behind Hospital)"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-6">
@@ -497,22 +500,14 @@ const Checkout = () => {
                     <>
                       <div className="flex items-center mb-6 text-lg">
                         <Info className="h-6 w-6 mr-3 text-amber-600" />
-                        <span className="text-amber-700 font-medium">
-                          For orders over ₹1000, a 50% advance payment (₹{advancePaymentAmount.toFixed(2)}) is required before we start baking.
-                        </span>
+                        
                       </div>
                       
-                      <div className="flex items-center mb-6 text-lg">
-                        <CreditCard className="h-6 w-6 mr-3" />
-                        <span>
-                          Please complete the advance payment to proceed with your order. The remaining balance will be collected upon {deliveryMethod === 'delivery' ? 'delivery' : 'pickup'}.
-                        </span>
-                      </div>
                       
                       <div className="mt-6 p-4 bg-primary/5 border border-primary/20 rounded-lg">
                         <h3 className="font-medium text-xl mb-3">Payment Options</h3>
-                        <p className="text-lg mb-4">Please contact us at +91 9876543210 to complete your advance payment via UPI, bank transfer, or credit/debit card.</p>
-                        <p className="text-lg text-muted-foreground">Your order will be processed once we confirm your payment.</p>
+                        <p className="text-lg mb-4">Please contact us at +91 9444224996 or +91 9025526458 or +91 8667555035 to complete your order and payment via UPI (+91 9444224996 or +91 9025526458 ), bank transfer or cash.</p>
+                        <p className="text-lg text-muted-foreground">Your order will be processed once we confirm your order please check your order status or Call +91 8667555035 +91 9025526458 for any queries.</p>
                       </div>
                     </>
                   ) : (
@@ -524,7 +519,7 @@ const Checkout = () => {
 
                       <div className="flex items-center text-green-600 text-lg">
                         <Check className="h-6 w-6 mr-3" />
-                        <span>Pay with cash or card</span>
+                        <span>Pay with cash or UPI or bank transfer</span>
                       </div>
                     </>
                   )}
@@ -548,8 +543,8 @@ const Checkout = () => {
                   <h2 className="text-2xl font-medium mb-6">Order Summary</h2>
 
                   <div className="divide-y">
-                    {cartItems.map((item) => (
-                      <div key={item.product.id} className="py-4 flex items-center">
+                    {cartItems.map((item, index) => (
+                      <div key={`${item.product.id}-${item.selectedSize || 'default'}-${index}`} className="py-4 flex items-center">
                         <div className="relative h-20 w-20 rounded-lg overflow-hidden bg-muted mr-4 flex-shrink-0">
                           <img
                             src={item.product.image}
@@ -563,12 +558,15 @@ const Checkout = () => {
 
                         <div className="min-w-0 flex-1">
                           <h4 className="text-lg font-medium truncate">{item.product.name}</h4>
+                          {item.selectedSize && (
+                            <p className="text-sm text-muted-foreground">Size: {item.selectedSize}</p>
+                          )}
                           <p className="text-base text-muted-foreground mt-1">
-                            {formatCurrency(item.product.price)} × {item.quantity}
+                            {formatCurrency(item.selectedPrice || item.product.price)} × {item.quantity}
                           </p>
                         </div>
                         <div className="text-lg font-medium">
-                          {formatCurrency(item.product.price * item.quantity)}
+                          {formatCurrency((item.selectedPrice || item.product.price) * item.quantity)}
                         </div>
                       </div>
                     ))}
@@ -580,20 +578,23 @@ const Checkout = () => {
                       <span className="font-medium">{formatCurrency(cartTotal)}</span>
                     </div>
 
-                    <div className="flex justify-between py-2">
+                    {/* Shipping Charge Display - Commented out as per user request */}
+                    {/* <div className="flex justify-between py-2">
                       <span className="text-muted-foreground">Shipping</span>
                       <span className="font-medium">
                         {shippingInfo.charge === 0 ? 'Free' : formatCurrency(shippingInfo.charge)}
                       </span>
-                    </div>
+                    </div> */}
 
-                    {shippingInfo.charge === 0 && deliveryMethod === 'delivery' && (
+                    {/* Free Shipping Notification - Commented out as per user request */}
+                    {/* {shippingInfo.charge === 0 && deliveryMethod === 'delivery' && (
                       <div className="text-green-600 text-sm py-1">
                         You've qualified for free shipping in {shippingInfo.zoneName}!
                       </div>
-                    )}
+                    )} */}
 
-                    {isOrderOver1000 && (
+                    {/* Advance Payment and Remaining Balance - Commented out as per user request */}
+                    {/* {isOrderOver1000 && (
                       <>
                         <div className="flex justify-between py-2 text-amber-700">
                           <span>Advance Payment (50%)</span>
@@ -604,7 +605,7 @@ const Checkout = () => {
                           <span className="font-medium">{formatCurrency(orderTotal - advancePaymentAmount)}</span>
                         </div>
                       </>
-                    )}
+                    )} */}
 
                     <div className="border-t pt-4 mt-4 flex justify-between text-xl">
                       <span className="font-medium">Total</span>
@@ -623,3 +624,4 @@ const Checkout = () => {
 };
 
 export default Checkout;
+

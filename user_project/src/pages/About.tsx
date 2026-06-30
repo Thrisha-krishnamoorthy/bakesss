@@ -8,11 +8,11 @@ const About = () => {
       <Navbar />
       <main className="page-container pt-24 pb-16">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-serif mb-8 text-center">About Our Bakery</h1>
+          <h1 className="text-4xl font-serif mb-8 text-center">About Our Tanjore Painting Journey</h1>
           
           <div className="mb-12 rounded-lg overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1926&q=80"
+              src="about.jpg"
               alt="Our bakery"
               className="w-full h-80 object-cover"
             />
@@ -21,38 +21,37 @@ const About = () => {
           <div className="prose prose-lg max-w-none">
             <h2>Our Story</h2>
             <p>
-              Founded in 2010, our bakery started as a small family operation with a simple mission: 
-              to bring the joy of freshly baked goods to our community. What began as a passion project 
-              in our home kitchen quickly blossomed into the beloved local bakery you know today.
+              Founded in 1993, our Tanjore Painting Studio began as a small family atelier with a heartfelt mission — to share the splendor of traditional South Indian artistry with our community. What started as humble brushstrokes in our home workshop soon blossomed into a cherished craft house dedicated to preserving the golden legacy of Thanjavur art.
+
+Inspired by centuries-old traditions that originated in the royal courts of the Marathas and Nayakas of Thanjavur, our artists continue to celebrate the classical essence of this sacred form. Each painting, gilded with real 22-carat gold foil and vibrant natural pigments, tells stories of devotion — from the radiant presence of Krishna to the divine grace of Goddess Lakshmi.
+
+Over the years, our family’s passion has transformed into a legacy — blending heritage, craftsmanship, and spirituality in every masterpiece. Today, our studio stands as a symbol of timeless beauty and cultural pride, keeping alive the luminous tradition of Tanjore painting for generations to come.
+
             </p>
             
-            <p>
-              Over the years, we've remained committed to our core values of quality, tradition, and innovation. 
-              Every item we create is made from scratch using time-honored techniques and the finest ingredients 
-              we can source.
-            </p>
+           
             
             <h2>Our Philosophy</h2>
             <p>
-              We believe that good food brings people together. That's why we put so much care into every loaf, 
-              pastry, and treat we make. Our recipes have been perfected over generations, combining traditional 
-              methods with modern twists to create unforgettable flavors.
+              A traditional Tanjore (Thanjavur) painting is not just an artwork but a reflection of divine devotion, vibrant detail, and meticulous technique. It is a South Indian classical art form renowned for its rich colors, embossed gesso (limestone paste) work, and radiant gold foil that creates a glowing depth unmatched by other traditional paintings.​
             </p>
             
             <p>
-              Sustainability is also central to our mission. We work with local farmers and suppliers whenever 
-              possible, reducing our carbon footprint while supporting our local economy.
+              The Essence of Tanjore Painting
+              Originating in 17th‑century Thanjavur under the Maratha rulers, this style combined influences from Vijayanagara, Maratha, and Deccani schools of design. The artworks were originally produced as panel paintings on wooden planks (palagai padam), serving as sacred icons placed in homes and temples.​
             </p>
+            
+            
             
             <h2>Our Team</h2>
             <p>
-              Behind every delicious creation is our dedicated team of bakers and pastry chefs. Many have trained 
-              at prestigious culinary schools, while others have learned their craft through years of hands-on 
-              experience. What unites them all is their passion for baking and their commitment to excellence.
+              Behind every elegant creation is our dedicated team of artists. Many have trained 
+              and learned their craft through years of hands-on 
+              experience. What unites them all is their passion for art and their commitment to excellence.
             </p>
             
             <p>
-              From our kitchen to your table, we hope our baked goods bring a little bit of joy to your day. 
+               
               Thank you for being part of our story.
             </p>
           </div>

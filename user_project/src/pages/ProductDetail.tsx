@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../hooks/use-toast';
@@ -15,6 +15,8 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [currentPrice, setCurrentPrice] = useState<number>(0);
   const { addToCart } = useCart();
   const { toast } = useToast();
   
@@ -32,7 +34,16 @@ const ProductDetail = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     setQuantity(1);
-  }, [id]);
+    
+    // Initialize size options if product has them
+    if (product?.sizeOptions && product.sizeOptions.length > 0) {
+      setSelectedSize(product.sizeOptions[0].size);
+      setCurrentPrice(product.sizeOptions[0].price);
+    } else {
+      setSelectedSize('');
+      setCurrentPrice(product?.price || 0);
+    }
+  }, [id, product]);
   
   if (isProductsLoading) {
     return (
@@ -74,7 +85,7 @@ const ProductDetail = () => {
   }
   
   const handleQuantityChange = (newQuantity: number) => {
-    const isPastry = product?.category?.toLowerCase() === 'pastries';
+    const isPastry = product?.category?.toLowerCase() === 'Pillaiyar';
     if (newQuantity < (isPastry ? 0.25 : 1)) return;
     setQuantity(newQuantity);
   };
@@ -82,8 +93,8 @@ const ProductDetail = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseFloat(e.target.value);
     if (!isNaN(value)) {
-      // Only allow decimal values for pastries
-      if (product?.category?.toLowerCase() !== 'pastries' && !Number.isInteger(value)) {
+      // Only allow decimal values for Pillaiyar
+      if (product?.category?.toLowerCase() !== 'Pillaiyar' && !Number.isInteger(value)) {
         toast({
           title: "Invalid quantity",
           description: "Please enter a whole number quantity for this product",
@@ -93,16 +104,34 @@ const ProductDetail = () => {
       }
       
       // Ensure minimum quantity
-      const isPastry = product?.category?.toLowerCase() === 'pastries';
+      const isPastry = product?.category?.toLowerCase() === 'Pillaiyar';
       if (value < (isPastry ? 0.25 : 1)) return;
       
       setQuantity(value);
     }
   };
   
+  const handleSizeChange = (size: string) => {
+    setSelectedSize(size);
+    const sizeOption = product?.sizeOptions?.find(opt => opt.size === size);
+    if (sizeOption) {
+      setCurrentPrice(sizeOption.price);
+    }
+  };
+
   const handleAddToCart = () => {
+    // Check if size is required but not selected
+    if (product?.sizeOptions && product.sizeOptions.length > 0 && !selectedSize) {
+      toast({
+        title: "Size required",
+        description: "Please select a size before adding to cart",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     // Validate quantity before adding to cart
-    if (product?.category?.toLowerCase() !== 'pastries' && !Number.isInteger(quantity)) {
+    if (product?.category?.toLowerCase() !== 'Pillaiyar' && !Number.isInteger(quantity)) {
       toast({
         title: "Invalid quantity",
         description: "Please enter a whole number quantity for this product",
@@ -112,24 +141,24 @@ const ProductDetail = () => {
     }
     
     // Ensure minimum quantity based on category
-    const isPastry = product?.category?.toLowerCase() === 'pastries';
+    const isPastry = product?.category?.toLowerCase() === 'Pillaiyar';
     const minQuantity = isPastry ? 0.25 : 1;
     
     if (quantity < minQuantity) {
       toast({
         title: "Invalid quantity",
         description: isPastry 
-          ? "Minimum quantity is 0.25 for pastries" 
+          ? "Minimum quantity is 0.25 for Pillaiyar" 
           : "Minimum quantity is 1",
         variant: "destructive"
       });
       return;
     }
     
-    addToCart(product, quantity);
+    addToCart(product, quantity, selectedSize, currentPrice);
     toast({
       title: "Added to cart",
-      description: `${quantity} × ${product.name} has been added to your cart.`,
+      description: `${quantity} × ${product.name}${selectedSize ? ` (${selectedSize})` : ''} has been added to your cart.`,
     });
   };
 
@@ -140,10 +169,10 @@ const ProductDetail = () => {
       <Navbar />
       <main className="page-container pt-24">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/')}
           className="inline-flex items-center text-muted-foreground hover:text-primary transition-colors mb-6"
         >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
         </button>
         
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
@@ -168,7 +197,7 @@ const ProductDetail = () => {
           
           <div className="flex flex-col">
             <h1 className="text-3xl font-serif">{product.name}</h1>
-            <p className="text-2xl font-semibold mt-2">{formatCurrency(product.price)}</p>
+            <p className="text-2xl font-semibold mt-2">{formatCurrency(currentPrice || product.price)}</p>
             
             <div className="mt-6">
               <p className="text-muted-foreground">{product.longDescription || product.description}</p>
@@ -187,12 +216,29 @@ const ProductDetail = () => {
             </div>
             
             <div className="mt-8 space-y-4">
+              {product.sizeOptions && product.sizeOptions.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-2">Size</h3>
+                  <select
+                    value={selectedSize}
+                    onChange={(e) => handleSizeChange(e.target.value)}
+                    className="w-full px-4 py-2 border border-input rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    {product.sizeOptions.map((option) => (
+                      <option key={option.size} value={option.size}>
+                        {option.size} - {formatCurrency(option.price)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground mb-2">Quantity</h3>
                 <div className="flex items-center border border-input rounded-md w-fit">
                   <button
                     onClick={() => {
-                      const isPastry = product?.category?.toLowerCase() === 'pastries';
+                      const isPastry = product?.category?.toLowerCase() === 'Pillaiyar';
                       handleQuantityChange(
                         isPastry 
                           ? Math.round((quantity - 0.25) * 100) / 100 
@@ -201,14 +247,14 @@ const ProductDetail = () => {
                     }}
                     className="p-2 hover:bg-muted transition-colors"
                     aria-label="Decrease quantity"
-                    disabled={quantity <= (product?.category?.toLowerCase() === 'pastries' ? 0.25 : 1)}
+                    disabled={quantity <= (product?.category?.toLowerCase() === 'Pillaiyar' ? 0.25 : 1)}
                   >
                     <Minus className="h-4 w-4" />
                   </button>
                   <input
                     type="number"
-                    min={product?.category?.toLowerCase() === 'pastries' ? "0.25" : "1"}
-                    step={product?.category?.toLowerCase() === 'pastries' ? "0.25" : "1"}
+                    min={product?.category?.toLowerCase() === 'Pillaiyar' ? "0.25" : "1"}
+                    step={product?.category?.toLowerCase() === 'Pillaiyar' ? "0.25" : "1"}
                     value={quantity}
                     onChange={handleInputChange}
                     className="w-20 text-center text-sm font-medium py-2 border-0 focus:ring-0"
@@ -216,7 +262,7 @@ const ProductDetail = () => {
                   />
                   <button
                     onClick={() => {
-                      const isPastry = product?.category?.toLowerCase() === 'pastries';
+                      const isPastry = product?.category?.toLowerCase() === 'Pillaiyar';
                       handleQuantityChange(
                         isPastry 
                           ? Math.round((quantity + 0.25) * 100) / 100 
@@ -229,12 +275,12 @@ const ProductDetail = () => {
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
-                {/* {product?.category?.toLowerCase() !== 'pastries' && (
+                {/* {product?.category?.toLowerCase() !== 'Pillaiyar' && (
                   <p className="text-xs text-muted-foreground mt-1">
                     Only whole numbers allowed for this product
                   </p>
                 )} */}
-                {/* {product?.category?.toLowerCase() === 'pastries' && (
+                {/* {product?.category?.toLowerCase() === 'Pillaiyar' && (
                   <p className="text-xs text-muted-foreground mt-1">
                     
                   </p>
@@ -249,6 +295,10 @@ const ProductDetail = () => {
                 <ShoppingBag className="mr-2 h-5 w-5" /> 
                 {product.inStock ? 'Add to Cart' : 'Out of Stock'}
               </button>
+              
+              <Link to="/cart" className="w-full bg-secondary text-secondary-foreground px-6 py-3 rounded-md font-medium flex items-center justify-center transition-all hover:bg-secondary/90 btn-hover mt-4">
+                View Cart
+              </Link>
             </div>
           </div>
         </div>

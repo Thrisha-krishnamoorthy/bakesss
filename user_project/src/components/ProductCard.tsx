@@ -14,7 +14,7 @@ interface ProductCardProps {
 const ProductCard = ({ product }: ProductCardProps) => {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
-  const [quantity, setQuantity] = useState(product.category === 'pastries' ? 0.25 : 1);
+  const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
   const { toast } = useToast();
 
@@ -26,31 +26,13 @@ const ProductCard = ({ product }: ProductCardProps) => {
     
     toast({
       title: "Added to cart",
-      description: `${product.name} (${quantity}${product.category === 'pastries' ? ' kg' : ''}) has been added to your cart.`,
     });
     
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
 
-  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value);
-    if (!isNaN(value)) {
-      if (product.category === 'pastries') {
-        // For pastries, ensure value is in increments of 0.25
-        const roundedValue = Math.round(value * 4) / 4;
-        if (roundedValue >= 0.25) {
-          setQuantity(roundedValue);
-        }
-      } else {
-        // For other products, ensure whole numbers
-        const wholeNumber = Math.floor(value);
-        if (wholeNumber >= 1) {
-          setQuantity(wholeNumber);
-        }
-      }
-    }
-  };
+  
 
   return (
     <Link 
@@ -106,16 +88,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
         <div className="mt-3 flex items-center gap-2">
           <Input
             type="number"
-            min={product.category === 'pastries' ? "0.25" : "1"}
-            step={product.category === 'pastries' ? "0.25" : "1"}
-            value={quantity}
-            onChange={handleQuantityChange}
+            
             className="w-20 text-center"
             aria-label="Quantity"
           />
-          {product.category === 'pastries' && (
-            <span className="text-sm text-muted-foreground">kg</span>
-          )}
+            
+          
         </div>
       </div>
     </Link>

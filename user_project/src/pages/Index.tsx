@@ -12,8 +12,9 @@ import { fetchProducts } from '../utils/api';
 
 const Index = () => {
   const [isHeroLoaded, setIsHeroLoaded] = useState(false);
-  const [heroImageUrl] = useState('https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2980&q=80');
+  const [heroImageUrl] = useState('/home_design.png');
   const [isBakerImageLoaded, setIsBakerImageLoaded] = useState(false);
+  const [showFlowers, setShowFlowers] = useState(true);
   const { isAuthenticated } = useAuth();
   
   const { data: allProducts = [], isLoading } = useQuery({
@@ -62,7 +63,7 @@ const Index = () => {
         name: 'Blueberry Muffins',
         description: 'Fluffy muffins packed with fresh blueberries',
         price: 9.99,
-        category: 'Pastries',
+        category: 'Pillaiyar',
         image: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa',
         featured: true,
         inStock: true,
@@ -87,32 +88,32 @@ const Index = () => {
     bakerImg.onload = () => setIsBakerImageLoaded(true);
   }, [heroImageUrl]);
 
-  // Get unique categories from actual API products
-  const uniqueCategories = [...new Set(allProducts.map(product => product.category))];
-  
-  // Create category data for display
-  const categoryDisplayData = [
-    {
-      id: 'Artisan Breads',
-      name: 'Artisan Breads',
-      image: 'https://images.unsplash.com/photo-1608198093002-ad4e005484ec?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2532&q=80'
-    },
-    {
-      id: 'Pastries',
-      name: 'Pastries',
-      image: 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2796&q=80'
-    },
-    {
-      id: 'Cookies & Treats',
-      name: 'Cookies & Treats',
-      image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80'
-    }
-  ];
+  // Get random 5 categories from the categories array (excluding 'all')
+  const getRandomCategories = (count: number) => {
+    const categoriesWithoutAll = categories.filter(cat => cat.id !== 'all');
+    const shuffled = [...categoriesWithoutAll].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  };
 
-  // Filter categoryDisplayData to only include categories that exist in our products
-  const availableCategories = categoryDisplayData.filter(cat => 
-    uniqueCategories.includes(cat.id)
-  );
+  const randomCategories = getRandomCategories(5);
+
+  // Get a random product image for each category
+  const getRandomImageForCategory = (categoryId: string) => {
+    const productsInCategory = allProducts.filter(product => product.category === categoryId);
+    if (productsInCategory.length > 0) {
+      const randomProduct = productsInCategory[Math.floor(Math.random() * productsInCategory.length)];
+      return randomProduct.image;
+    }
+    // Fallback image if no products in category
+    return 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2796&q=80';
+  };
+
+  // Create category data for display with random images from products
+  const categoryDisplayData = randomCategories.map(cat => ({
+    id: cat.id,
+    name: cat.name,
+    image: getRandomImageForCategory(cat.id)
+  }));
 
   return (
     <>
@@ -126,22 +127,74 @@ const Index = () => {
           <div 
             className={`absolute inset-0 transition-opacity duration-1000 ${isHeroLoaded ? 'opacity-100' : 'opacity-0'}`}
             style={{
-              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4)), url(${heroImageUrl})`,
+              backgroundImage: `url(${heroImageUrl})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center'
             }}
           />
-          <div className="absolute inset-0 bg-black/20" />
-          
+
+          {/* Flower Rain Effect - Only on home page */}
+{showFlowers && (
+  <div className="absolute inset-0 pointer-events-none overflow-hidden">
+    {Array.from({ length: 15 }).map((_, i) => (
+      <img
+        key={i}
+        src="/images/pink-flower-removebg-preview.png"
+        alt="Flower"
+        className="absolute w-6 h-6 opacity-80"
+        style={{
+          left: `${Math.random() * 100}%`,
+          animation: `flowerFall ${3 + Math.random() * 2}s linear infinite`,
+          animationDelay: `${Math.random() * 3}s`,
+        }}
+      />
+    ))}
+  </div>
+)}
+
+<style>{`
+  @keyframes flowerFall {
+    0% {
+      transform: translateY(-100px);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.8;
+    }
+    90% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(calc(100vh + 100px));
+      opacity: 0;
+    }
+  }
+`}</style>
+
+
           <div className="relative z-10 text-center px-6 sm:px-8 lg:px-12 max-w-6xl mx-auto">
-            <span className="inline-block bg-primary/90 text-primary-foreground text-lg font-medium py-2 px-5 rounded-full mb-8 backdrop-blur-sm animate-fade-in">
-              Handcrafted with love
-            </span>
-            <h1 className="text-6xl md:text-7xl lg:text-8xl font-serif font-light text-white mb-10 animate-fade-in">
-              Artisanal Baked Goods for Every Occasion
+            
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+                        <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+            <h1 style={{ color: 'white' }}>.                                    </h1>
+
+            <h1 className="text-6xl md:text-7xl lg:text-8xl font-serif font-light text-pink-500 bg-white md:bg-transparent mb-10 animate-fade-in px-4 py-2 md:px-0 md:py-0 rounded-lg md:rounded-none">
+              Welcome God to Your Home
             </h1>
-            <p className="text-2xl md:text-3xl text-white/90 mb-12 max-w-4xl mx-auto animate-fade-in">
-              Delicious, handcrafted breads and pastries made with the finest ingredients and traditional techniques.
+            <p className="text-2xl md:text-3xl text-black/90 mb-12 max-w-4xl mx-auto animate-fade-in">
+            100% Handmade Tanjore Painting Lets Embrace the Originality, 100% Pure Gold Leaf ,100 % Garunteed Quality
+          
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-8 animate-fade-in">
               <Link 
@@ -161,7 +214,7 @@ const Index = () => {
               {isAuthenticated ? (
                 <Link
                   to="/about"
-                  className="bg-white/20 backdrop-blur-sm text-white px-10 py-6 rounded-xl font-medium transition-all hover:bg-white/30 btn-hover text-2xl"
+                  className="bg-white/20 backdrop-blur-sm text-black px-10 py-6 rounded-xl font-medium transition-all hover:bg-white/30 btn-hover text-2xl"
                 >
                   Our Story
                 </Link>
@@ -174,7 +227,7 @@ const Index = () => {
         <section className="page-container py-20">
           <div className="content-container">
             <div className="flex items-center justify-between mb-12">
-              <h2 className="text-5xl font-serif font-light text-primary">Featured Products</h2>
+              <h2 className="text-5xl font-serif font-light text-primary">Featured Paintings</h2>
               <Link 
                 to="/shop" 
                 className="text-xl font-medium text-primary flex items-center hover:underline"
@@ -205,9 +258,9 @@ const Index = () => {
         {/* Categories section */}
         <section className="page-container">
           <div className="content-container">
-            <h2 className="section-title">Categories</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {availableCategories.map((category) => (
+            <h2 className="section-title">Categorical Subjects</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+              {categoryDisplayData.map((category) => (
                 <Link
                   key={category.id}
                   to={`/shop?category=${encodeURIComponent(category.id)}`}
@@ -238,8 +291,14 @@ const Index = () => {
               <div>
                 <span className="text-sm font-medium text-muted-foreground block mb-2">Our Approach</span>
                 <h2 className="section-title">Crafted with Passion</h2>
-                <p className="text-muted-foreground mb-6">
-                  At Baked Bliss, we believe in the art of traditional baking. Each loaf of bread, each pastry, and every cookie is made by hand using time-honored techniques and the finest ingredients sourced from local farmers whenever possible.
+                <p className="text-muted-foreground mb-6"style={{color:'black',fontSize:'20px'}}>
+                  At KJTS Paintings, we celebrate the timeless grandeur of Tanjore art — a tradition that blends devotion, artistry, and heritage.
+
+Each painting is handcrafted with divine precision, following ancient techniques passed down through generations. We use only the finest natural pigments, pure gold foil, and traditional materials sourced from skilled local artisans to preserve the authenticity and radiance of every masterpiece.
+
+Our master artists infuse every brushstroke with decades of experience and heartfelt devotion, ensuring that each Tanjore painting embodies spiritual grace, royal elegance, and vibrant cultural beauty.
+
+At KJTS Paintings, we believe that every creation is not just a painting — it’s a living reflection of South India’s sacred legacy, bringing prosperity, peace, and divine energy to your home.
                 </p>
                 <p className="text-muted-foreground mb-6">
                   Our master bakers bring decades of experience to their craft, ensuring that every item that leaves our bakery meets our exacting standards of quality and taste.
@@ -256,15 +315,16 @@ const Index = () => {
                   <div className="absolute inset-0 bg-muted animate-pulse" />
                 )}
                 <img 
-                  src="https://images.unsplash.com/photo-1591247378419-2c8a71f593f9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2680&q=80" 
+                  src="/th (7).jpeg" 
                   alt="Baker working with dough" 
+                  style={{width:'100%',height:'70%'}}
                   className={`object-cover w-full h-full ${isBakerImageLoaded ? 'opacity-100' : 'opacity-0'}`}
                   onLoad={() => setIsBakerImageLoaded(true)}
                   onError={() => {
                     console.error("Failed to load baker image, trying fallback");
                     // If the original image fails, try a fallback
                     const img = document.createElement('img');
-                    img.src = "https://images.unsplash.com/photo-1509440159596-0249088772ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1772&q=80";
+                    img.src = "about.jpg";
                     img.onload = () => {
                       const imgElement = document.querySelector('[alt="Baker working with dough"]') as HTMLImageElement;
                       if (imgElement) {

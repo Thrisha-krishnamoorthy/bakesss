@@ -11,9 +11,9 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div>
-            <h3 className="font-serif text-3xl mb-6 whitespace-nowrap">Baked Goods</h3>
+            <h3 className="font-serif text-3xl mb-6 whitespace-nowrap">KJTS Paintings</h3>
             <p className="text-muted-foreground mb-6 text-lg">
-              Handcrafted baked goods made with the finest ingredients and attention to detail.
+100% Handmade Tanjore Painting Lets Embrace the Originality
             </p>
             <div className="flex space-x-6">
               <a href="https://instagram.com" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
@@ -32,18 +32,39 @@ const Footer = () => {
             <h4 className="font-medium text-2xl mb-6">Shop</h4>
             <ul className="space-y-4 text-lg">
               <li>
-                <Link to="/shop?category=Artisan Breads" className="text-muted-foreground hover:text-primary transition-colors">
-                  Artisan Breads
+                <Link to="/shop?category=Lakshmi" className="text-muted-foreground hover:text-primary transition-colors">
+                  Lakshmi
+                </Link>
+              </li>
+                  
+              <li>
+                <Link to="/shop?category=Karthikeya" className="text-muted-foreground hover:text-primary transition-colors">
+                  Karthikeya
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=Pastries" className="text-muted-foreground hover:text-primary transition-colors">
-                  Pastries
+                <Link to="/shop?category=Ganesha" className="text-muted-foreground hover:text-primary transition-colors">
+                  Ganesha
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=Cookies & Treats" className="text-muted-foreground hover:text-primary transition-colors">
-                  Cookies & Treats
+                <Link to="/shop?category=Vishnu" className="text-muted-foreground hover:text-primary transition-colors">
+                  Vishnu
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop?category=Shiva" className="text-muted-foreground hover:text-primary transition-colors">
+                  Shiva
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop?category=Parvati" className="text-muted-foreground hover:text-primary transition-colors">
+                  Parvati
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop?category=Hanuman" className="text-muted-foreground hover:text-primary transition-colors">
+                  Hanuman
                 </Link>
               </li>
               <li>
@@ -67,11 +88,7 @@ const Footer = () => {
                   Contact
                 </Link>
               </li>
-              <li>
-                <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
+             
               {!isAuthenticated && (
                 <li>
                   <Link to="/register" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
@@ -87,26 +104,32 @@ const Footer = () => {
             <ul className="space-y-6 text-lg">
               <li className="flex items-start">
                 <Mail size={16} className="mr-2 mt-0.5 text-muted-foreground" />
-                <a href="mailto:hello@bakedbliss.com" className="text-muted-foreground hover:text-primary transition-colors">
-                  hello@bakedbliss.com
+                <a href="mailto:thrishuthrisha@gmail.com" className="text-muted-foreground hover:text-primary transition-colors">
+                  thrishuthrisha@gmail.com
                 </a>
               </li>
               <li className="flex items-start">
                 <Phone size={16} className="mr-2 mt-0.5 text-muted-foreground" />
-                <a href="tel:+1234567890" className="text-muted-foreground hover:text-primary transition-colors">
-                  (123) 456-7890
+                <a href="tel:9444224996" className="text-muted-foreground hover:text-primary transition-colors">
+                  +91 9444224996
+                </a>
+              </li>
+              <li className="flex items-start">
+                <Phone size={16} className="mr-2 mt-0.5 text-muted-foreground" />
+                <a href="tel:8667555035" className="text-muted-foreground hover:text-primary transition-colors">
+                  +91 8667555035
                 </a>
               </li>
               <li className="mt-6 text-muted-foreground">
-                <p>123 Bakery Street</p>
-                <p>San Francisco, CA 94110</p>
+                <p>Pudukkottai</p>
+                <p>Tamilnadu</p>
               </li>
             </ul>
           </div>
         </div>
         
         <div className="border-t border-border pt-12 text-center text-lg text-muted-foreground">
-          <p>&copy; {currentYear} Baked Goods. All rights reserved.</p>
+          <p>&copy; {currentYear} KJTS TANJORE PAINTINGS. All rights reserved.</p>
         </div>
       </div>
     </footer>

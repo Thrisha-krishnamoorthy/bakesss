@@ -12,7 +12,7 @@ const AdminOrders = () => {
   const [orders, setOrders] = useState<Order[]>(savedOrders);
   const { toast } = useToast();
 
-  const updateOrderStatus = (orderId: string, newStatus: 'order confirmation' | 'baked' | 'shipped' | 'delivered') => {
+  const updateOrderStatus = (orderId: string, newStatus: 'order confirmation' | 'Painting Ready' | 'shipped' | 'delivered') => {
     const updatedOrders = orders.map(order => 
       order.id === orderId ? { ...order, status: newStatus } : order
     );
@@ -29,7 +29,7 @@ const AdminOrders = () => {
   const getStatusColor = (status: string) => {
     switch(status) {
       case 'order confirmation': return 'bg-blue-100 text-blue-800';
-      case 'baked': return 'bg-amber-100 text-amber-800';
+      case 'Painting Ready': return 'bg-amber-100 text-amber-800';
       case 'shipped': return 'bg-purple-100 text-purple-800';
       case 'delivered': return 'bg-green-100 text-green-800';
       default: return 'bg-gray-100 text-gray-800';
@@ -107,11 +107,11 @@ const AdminOrders = () => {
                                 <span>Order Confirmation</span>
                               </button>
                               <button 
-                                onClick={() => updateOrderStatus(order.id, 'baked')}
+                                onClick={() => updateOrderStatus(order.id, 'Painting Ready')}
                                 className="px-4 py-2 text-sm w-full text-left hover:bg-muted flex items-center space-x-2"
                               >
-                                <span className={`h-2 w-2 rounded-full ${getStatusColor('baked').split(' ')[0]}`}></span>
-                                <span>Baked</span>
+                                <span className={`h-2 w-2 rounded-full ${getStatusColor('Painting Ready').split(' ')[0]}`}></span>
+                                <span>Painting Ready</span>
                               </button>
                               <button 
                                 onClick={() => updateOrderStatus(order.id, 'shipped')}

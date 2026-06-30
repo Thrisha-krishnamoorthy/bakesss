@@ -47,9 +47,9 @@ const Shop = () => {
       <Navbar />
       <main className="page-container pt-24 pb-16">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-serif mb-4">Our Fresh Baked Goods</h1>
+          <h1 className="text-4xl font-serif mb-4">Our Fresh Painting Ready Goods</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Browse our selection of freshly baked bread, pastries, and treats. 
+            Browse our selection of freshly Painting Ready bread, Pillaiyar, and treats. 
             Everything is made with love using traditional recipes and the finest ingredients.
           </p>
         </div>

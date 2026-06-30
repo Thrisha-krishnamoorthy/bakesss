@@ -37,14 +37,14 @@ const AuthButton = () => {
         <DropdownMenuLabel className="text-xl py-3">My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="text-lg py-3 cursor-pointer">
-          <Link to="/orders" className="cursor-pointer w-full">
-            My Orders
+          <Link to="/cart" className="cursor-pointer w-full">
+            View Cart
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="text-lg py-3 cursor-pointer">
-          {/* <Link to="/profile" className="cursor-pointer w-full">
-            Profile
-          </Link> */}
+          <Link to="/orders" className="cursor-pointer w-full">
+            My Orders
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

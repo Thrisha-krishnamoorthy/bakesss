@@ -1,3 +1,8 @@
+export interface SizeOption {
+  size: string;
+  price: number;
+}
+
 export interface Product {
   id: string; // Will map to product_id in database
   name: string;
@@ -11,16 +16,19 @@ export interface Product {
   allergens?: string[];
   inStock: boolean; // Will map to status in database
   quantity: number; // Added to match the quantity column in database
+  sizeOptions?: SizeOption[]; // Optional size options with prices
 }
 
 export interface CartItem {
   product: Product;
   quantity: number;
+  selectedSize?: string; // Selected size for products with size options
+  selectedPrice?: number; // Price for the selected size
 }
 
 export interface Order {
   id: string;
-  status: "order confirmation" | "baked" | "shipped" | "delivered";
+  status: "order confirmation" | "Painting Ready" | "shipped" | "delivered";
   items: CartItem[];
   customer: Customer;
   total: number;

@@ -69,15 +69,15 @@ const Navbar = () => {
             </div>
 
             {/* Cart and mobile menu buttons */}
-            <div className="flex items-center space-x-8">
+            <div className="flex items-center space-x-4 md:space-x-8">
               <AuthButton />
               
               <Link to="/cart" className="relative">
-                <div className="flex items-center justify-center bg-white p-4 rounded-full shadow-sm hover:shadow-md transition-all hover:scale-105">
-                  <ShoppingBag className="h-9 w-9 text-[#9b87f5]" />
+                <div className="flex items-center justify-center bg-white p-2 md:p-4 rounded-full shadow-sm hover:shadow-md transition-all hover:scale-105">
+                  <ShoppingBag className="h-6 w-6 md:h-9 md:w-9 text-[#9b87f5]" />
                 </div>
                 {cartItemsCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-[#9b87f5] text-white rounded-full h-8 w-8 flex items-center justify-center text-lg font-medium animate-scale-in">
+                  <span className="absolute -top-2 -right-2 bg-[#9b87f5] text-white rounded-full h-6 w-6 md:h-8 md:w-8 flex items-center justify-center text-sm md:text-lg font-medium animate-scale-in">
                     {cartItemsCount}
                   </span>
                 )}
@@ -86,13 +86,13 @@ const Navbar = () => {
               {/* Mobile menu button */}
               <button 
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-4 rounded-full hover:bg-accent transition-colors md:hidden"
+                className="p-2 md:p-4 rounded-full hover:bg-accent transition-colors md:hidden"
                 aria-label="Menu"
               >
                 {isMobileMenuOpen ? (
-                  <X className="h-9 w-9" />
+                  <X className="h-6 w-6 md:h-9 md:w-9" />
                 ) : (
-                  <Menu className="h-9 w-9" />
+                  <Menu className="h-6 w-6 md:h-9 md:w-9" />
                 )}
               </button>
             </div>
@@ -107,6 +107,7 @@ const Navbar = () => {
         } overflow-hidden z-50 shadow-xl`}
       >
         <div className="px-8 py-8 space-y-6">
+          <AuthButton />
           {navLinks.map((link) => (
             <Link
               key={link.name}
@@ -121,6 +122,9 @@ const Navbar = () => {
               {link.name}
             </Link>
           ))}
+          <Link to="/cart" className="flex items-center justify-center bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-all" onClick={() => setIsMobileMenuOpen(false)}>
+            <ShoppingBag className="mr-2 h-5 w-5" /> Cart ({cartItemsCount})
+          </Link>
         </div>
       </div>
     </nav>

@@ -1,6 +1,5 @@
 from flask import Flask, request, jsonify
-import mysql.connector
-from mysql.connector import Error
+import sqlite3
 import bcrypt
 from flask_cors import CORS
 import os
@@ -12,23 +11,25 @@ app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 # Database configuration
-db_config = {
-    'host': 'localhost',
-    'user': 'root',  # Replace with your MySQL username
-    'password': 'Thrisha',  # Replace with your MySQL password
-    'database': 'bakes_db'  # Ensure this database exists
-}
+DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'bakes_db.sqlite')
 
 # Function to establish a database connection
 def get_db_connection():
     try:
-        connection = mysql.connector.connect(**db_config)
-        if connection.is_connected():
-            print("Connected to MySQL database")
+        connection = sqlite3.connect(DB_PATH)
+        connection.row_factory = sqlite3.Row
+        print("Connected to SQLite database")
         return connection
-    except Error as e:
-        print(f"Error connecting to MySQL: {e}")
+    except sqlite3.Error as e:
+        print(f"Error connecting to SQLite: {e}")
         return None
+
+def dict_factory(cursor, row):
+    """Convert sqlite3 row to dictionary"""
+    d = {}
+    for idx, col in enumerate(cursor.description):
+        d[col[0]] = row[idx]
+    return d
 
 # Route to register a new user
 @app.route('/register', methods=['POST'])
@@ -60,8 +61,9 @@ def register_user():
     if not connection:
         return jsonify({"error": "Database connection failed"}), 500
 
-    cursor = connection.cursor(dictionary=True)
-    cursor.execute("SELECT email, phone FROM users WHERE email = %s OR phone = %s", (email, phone))
+    connection.row_factory = dict_factory
+    cursor = connection.cursor()
+    cursor.execute("SELECT email, phone FROM users WHERE email = ? OR phone = ?", (email, phone))
     existing_user = cursor.fetchone()
 
     if existing_user:
@@ -75,7 +77,7 @@ def register_user():
     # Insert the new user
     query = """
     INSERT INTO users (name, email, phone, address, role, password_hash)
-    VALUES (%s, %s, %s, %s, %s, %s)
+    VALUES (?, ?, ?, ?, ?, ?)
     """
     values = (name, email, phone, address, role, hashed_password.decode('utf-8'))  # Store the hashed password
 
@@ -83,13 +85,11 @@ def register_user():
         cursor.execute(query, values)
         connection.commit()
         return jsonify({"message": "User registered successfully"}), 201
-    except mysql.connector.Error as e:
+    except sqlite3.Error as e:
         return jsonify({"error": str(e)}), 500
     finally:
         cursor.close()
         connection.close()
-
-# Additional routes for login, order placement, etc. can be added here
 
 @app.route('/products', methods=['GET'])
 def get_products():
@@ -100,7 +100,8 @@ def get_products():
         return jsonify({"error": "Database connection failed"}), 500
 
     try:
-        cursor = connection.cursor(dictionary=True)
+        connection.row_factory = dict_factory
+        cursor = connection.cursor()
         query = "SELECT product_id, name, description, price, image_data, category, quantity, status FROM products"
         cursor.execute(query)
         products = cursor.fetchall()
@@ -124,7 +125,7 @@ def get_products():
         cursor.close()
         connection.close()
         return jsonify(products)
-    except Error as e:
+    except sqlite3.Error as e:
         print(f"Database error: {str(e)}")  # Debug log
         return jsonify({"error": str(e)}), 500
 
@@ -147,8 +148,9 @@ def login_user():
     if not connection:
         return jsonify({"error": "Database connection failed"}), 500
 
-    cursor = connection.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+    connection.row_factory = dict_factory
+    cursor = connection.cursor()
+    cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
     user = cursor.fetchone()
 
     if not user:
@@ -188,15 +190,15 @@ def update_product_quantity():
     
     try:
         query = """UPDATE products 
-                   SET quantity = %s, 
-                       status = CASE WHEN %s = 0 THEN 'out_of_stock' ELSE 'in_stock' END 
-                   WHERE product_id = %s"""
+                   SET quantity = ?, 
+                       status = CASE WHEN ? = 0 THEN 'out_of_stock' ELSE 'in_stock' END 
+                   WHERE product_id = ?"""
         values = (quantity, quantity, product_id)
         cursor.execute(query, values)
         connection.commit()
         
         return jsonify({"message": "Product quantity updated successfully"}), 200
-    except Error as e:
+    except sqlite3.Error as e:
         return jsonify({"error": str(e)}), 500
     finally:
         cursor.close()
@@ -223,10 +225,11 @@ def place_order():
         return jsonify({"error": "Database connection failed"}), 500
 
     try:
-        cursor = connection.cursor(dictionary=True)
+        connection.row_factory = dict_factory
+        cursor = connection.cursor()
 
         # Get user_id from email
-        cursor.execute("SELECT user_id FROM users WHERE email = %s", (email,))
+        cursor.execute("SELECT user_id FROM users WHERE email = ?", (email,))
         user = cursor.fetchone()
         if not user:
             return jsonify({"error": "User not found"}), 404
@@ -235,9 +238,11 @@ def place_order():
 
         # Validate product stock before processing
         for item in items:
-            product_id, quantity = item['product_id'], item['quantity']
+            product_id, quantity, size = item['product_id'], item['quantity'], item.get('size', '')
+            if not size:
+                return jsonify({"error": f"Size is required for product ID {product_id}"}), 400
 
-            cursor.execute("SELECT quantity FROM products WHERE product_id = %s", (product_id,))
+            cursor.execute("SELECT quantity FROM products WHERE product_id = ?", (product_id,))
             product = cursor.fetchone()
 
             if not product:
@@ -249,45 +254,49 @@ def place_order():
         # Calculate total price
         total_price = sum(item['price'] * item['quantity'] for item in items)
 
+        # Collect sizes for the order
+        sizes_list = [item.get('size', '') for item in items]
+        sizes_str = ','.join(sizes_list) if sizes_list else ''
+
         # Insert order into database
         cursor.execute(
             """INSERT INTO orders (
                 user_id, total_price, delivery_type, delivery_address, map_link,
-                payment_method, advance_payment, order_status, payment_status
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                payment_method, advance_payment, order_status, payment_status, sizes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 user_id, total_price, delivery_type, delivery_address, map_link,
                 payment_method, advance_payment, 
-                'pending', 'not paid'  # Always set as 'not paid' initially
+                'pending', 'not paid', sizes_str  # Always set as 'not paid' initially
             )
         )
         order_id = cursor.lastrowid
 
         # Insert order items and update stock manually
         for item in items:
-            product_id, quantity, price = item['product_id'], item['quantity'], item['price']
+            product_id, quantity, price, size = item['product_id'], item['quantity'], item['price'], item.get('size', '')
 
             cursor.execute(
-                "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (%s, %s, %s, %s)",
-                (order_id, product_id, quantity, price)
+                "INSERT INTO order_items (order_id, product_id, quantity, price, sizes) VALUES (?, ?, ?, ?, ?)",
+                (order_id, product_id, quantity, price, size)
             )
 
             # Reduce product quantity **without triggers**
             cursor.execute(
-                "UPDATE products SET quantity = quantity - %s WHERE product_id = %s",
+                "UPDATE products SET quantity = quantity - ? WHERE product_id = ?",
                 (quantity, product_id)
             )
 
             # Check if product is out of stock after update
-            cursor.execute("SELECT quantity FROM products WHERE product_id = %s", (product_id,))
+            cursor.execute("SELECT quantity FROM products WHERE product_id = ?", (product_id,))
             updated_product = cursor.fetchone()
             if updated_product['quantity'] == 0:
-                cursor.execute("UPDATE products SET status = 'out_of_stock' WHERE product_id = %s", (product_id,))
+                cursor.execute("UPDATE products SET status = 'out_of_stock' WHERE product_id = ?", (product_id,))
 
         connection.commit()
         return jsonify({"message": "Order placed successfully", "order_id": order_id}), 201
 
-    except mysql.connector.Error as e:
+    except sqlite3.Error as e:
         connection.rollback()  # Rollback if any error occurs
         return jsonify({"error": str(e)}), 500
 
@@ -318,7 +327,7 @@ def add_product():
         query = """
             INSERT INTO products 
             (name, description, price, image_data, category, quantity, status) 
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         """
         
         # Convert base64 string to binary if image_data is provided
@@ -344,7 +353,7 @@ def add_product():
         cursor.close()
         connection.close()
         return jsonify({"message": "Product added successfully"}), 201
-    except Error as e:
+    except sqlite3.Error as e:
         return jsonify({"error": str(e)}), 500
     
 @app.route('/orders/user/email/<string:email>', methods=['GET'])
@@ -354,10 +363,11 @@ def fetch_orders_by_email(email):
         return jsonify({"error": "Database connection failed"}), 500
 
     try:
-        cursor = connection.cursor(dictionary=True)
+        connection.row_factory = dict_factory
+        cursor = connection.cursor()
         
         # First get the user_id from email
-        user_query = "SELECT user_id FROM users WHERE email = %s"
+        user_query = "SELECT user_id FROM users WHERE email = ?"
         cursor.execute(user_query, (email,))
         user_result = cursor.fetchone()
         
@@ -369,14 +379,14 @@ def fetch_orders_by_email(email):
         # Then get the orders using the user_id with more product details
         query = """
         SELECT o.order_id, o.order_status, o.total_price, o.payment_status, 
-               o.delivery_type, o.delivery_address, o.map_link,
+               o.delivery_type, o.delivery_address, o.map_link, o.sizes,
                oi.product_id, p.name AS product_name, p.status AS product_status,
-               p.image_data, oi.quantity, oi.price as item_price,
+               p.image_data, oi.quantity, oi.price as item_price, oi.sizes,
                o.created_at as date
         FROM orders o
         JOIN order_items oi ON o.order_id = oi.order_id
         JOIN products p ON oi.product_id = p.product_id
-        WHERE o.user_id = %s
+        WHERE o.user_id = ?
         ORDER BY o.created_at DESC
         """
         cursor.execute(query, (user_id,))
@@ -398,7 +408,8 @@ def fetch_orders_by_email(email):
                     'delivery_type': item['delivery_type'],
                     'delivery_address': item['delivery_address'],
                     'map_link': item['map_link'],
-                    'date': item['date'].isoformat() if item['date'] else None,
+                    'sizes': item.get('sizes', ''),
+                    'date': item['date'] if item['date'] else None,
                     'products': []
                 }
             
@@ -413,7 +424,8 @@ def fetch_orders_by_email(email):
                 'product_status': item['product_status'],
                 'image_data': image_data,
                 'quantity': int(item['quantity']),
-                'price': float(item['item_price'])
+                'price': float(item['item_price']),
+                'sizes': item.get('sizes', '')
             })
         
         return jsonify(list(orders.values())), 200
@@ -433,10 +445,11 @@ def fetch_order_details(order_id):
         return jsonify({"error": "Database connection failed"}), 500
 
     try:
-        cursor = connection.cursor(dictionary=True)
+        connection.row_factory = dict_factory
+        cursor = connection.cursor()
         
         # First check if the order exists
-        check_query = "SELECT * FROM orders WHERE order_id = %s"
+        check_query = "SELECT * FROM orders WHERE order_id = ?"
         cursor.execute(check_query, (order_id,))
         order = cursor.fetchone()
         
@@ -446,13 +459,13 @@ def fetch_order_details(order_id):
         # Get order details with product information
         query = """
         SELECT o.order_id, o.order_status, o.total_price, o.payment_status, o.created_at as date,
-               o.delivery_type, o.delivery_address, o.map_link,
+               o.delivery_type, o.delivery_address, o.map_link, o.sizes,
                oi.product_id, p.name AS product_name, p.status AS product_status, p.image_data,
-               oi.quantity, oi.price as item_price
+               oi.quantity, oi.price as item_price, oi.sizes
         FROM orders o
         LEFT JOIN order_items oi ON o.order_id = oi.order_id
         LEFT JOIN products p ON oi.product_id = p.product_id
-        WHERE o.order_id = %s
+        WHERE o.order_id = ?
         """
         cursor.execute(query, (order_id,))
         order_details = cursor.fetchall()
@@ -464,7 +477,7 @@ def fetch_order_details(order_id):
                 "order_status": order["order_status"],
                 "total_price": float(order["total_price"]),
                 "payment_status": order["payment_status"],
-                "date": order["created_at"].strftime('%Y-%m-%d %H:%M:%S'),
+                "date": order["created_at"],
                 "delivery_type": order["delivery_type"],
                 "delivery_address": order["delivery_address"],
                 "map_link": order["map_link"],
@@ -477,10 +490,11 @@ def fetch_order_details(order_id):
             "order_status": order_details[0]["order_status"],
             "total_price": float(order_details[0]["total_price"]),
             "payment_status": order_details[0]["payment_status"],
-            "date": order_details[0]["date"].strftime('%Y-%m-%d %H:%M:%S'),
+            "date": order_details[0]["date"],
             "delivery_type": order_details[0]["delivery_type"],
             "delivery_address": order_details[0]["delivery_address"],
             "map_link": order_details[0]["map_link"],
+            "sizes": order_details[0].get("sizes", ''),
             "products": []
         }
 
@@ -497,7 +511,8 @@ def fetch_order_details(order_id):
                     "product_status": row['product_status'],
                     "image_data": image_data,
                     "quantity": row['quantity'],
-                    "price": float(row['item_price'])
+                    "price": float(row['item_price']),
+                    "sizes": row.get('sizes', '')
                 })
 
         return jsonify(order_info), 200

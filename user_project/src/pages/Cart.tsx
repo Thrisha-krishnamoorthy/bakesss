@@ -38,8 +38,7 @@ const Cart = () => {
   }
 
   // Calculate summary
-  const shipping = cartTotal >= 50 ? 0 : 5.99;
-  const orderTotal = cartTotal + shipping;
+  const orderTotal = cartTotal;
 
   return (
     <>
@@ -59,8 +58,8 @@ const Cart = () => {
           {/* Cart items */}
           <div className="lg:col-span-2">
             <div className="bg-white border border-border rounded-lg p-6">
-              {cartItems.map((item) => (
-                <CartItem key={item.product.id} item={item} />
+              {cartItems.map((item, index) => (
+                <CartItem key={`${item.product.id}-${item.selectedSize || 'default'}-${index}`} item={item} />
               ))}
             </div>
           </div>
@@ -72,22 +71,12 @@ const Cart = () => {
               
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-medium">{formatCurrency(cartTotal)}</span>
                 </div>
                 
-                <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span className="font-medium">
-                    {shipping === 0 ? 'Free' : formatCurrency(shipping)}
-                  </span>
-                </div>
                 
-                {shipping === 0 && (
-                  <div className="text-green-600 text-xs py-1">
-                    You've qualified for free shipping!
-                  </div>
-                )}
+                
+                
                 
                 <div className="border-t pt-3 mt-3 flex justify-between text-base">
                   <span className="font-medium">Total</span>
@@ -106,7 +95,7 @@ const Cart = () => {
               
               {/* Secure payment note */}
               <div className="mt-6 text-xs text-center text-muted-foreground">
-                <p>Secure Checkout • 100% Money Back Guarantee</p>
+                <p>Secure Checkout • 100% Guarantee</p>
               </div>
             </div>
           </div>

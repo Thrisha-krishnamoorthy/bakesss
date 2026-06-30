@@ -20,7 +20,7 @@ interface OrderProduct {
 
 interface OrderDetail {
   order_id: number;
-  order_status: 'order confirmation' | 'baked' | 'shipped' | 'delivered';
+  order_status: 'order confirmation' | 'Painting Ready' | 'shipped' | 'delivered';
   total_price: number;
   payment_status: 'not paid' | 'advance paid' | 'full paid';
   date: string;
@@ -73,7 +73,7 @@ const OrderDetails = () => {
   const getStatusNumber = (status: string): number => {
     const statusMap: Record<string, number> = {
       'order confirmation': 1,
-      'baked': 2,
+      'Painting Ready': 2,
       'shipped': 3,
       'delivered': 4
     };
@@ -198,7 +198,7 @@ const OrderDetails = () => {
                     </div>
                   </div>
                   
-                  {/* Baked */}
+                  {/* Painting Ready */}
                   <div className="flex items-start relative">
                     <div className={`rounded-full p-2 z-10 ${
                       currentStatusNum >= 2 ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
@@ -206,9 +206,9 @@ const OrderDetails = () => {
                       <CakeSlice className="h-6 w-6" />
                     </div>
                     <div className="ml-6">
-                      <h3 className="font-medium">Baked</h3>
+                      <h3 className="font-medium">Painting Ready</h3>
                       <p className="text-sm text-muted-foreground">
-                        Your order has been freshly baked and prepared
+                        Your order has been freshly Painting Ready and prepared
                       </p>
                     </div>
                   </div>

@@ -18,7 +18,7 @@ interface OrderProduct {
 
 interface Order {
   order_id: number;
-  order_status: 'order confirmation' | 'baked' | 'shipped' | 'delivered';
+  order_status: 'order confirmation' | 'Painting Ready' | 'shipped' | 'delivered';
   total_price: number;
   payment_status: 'not paid' | 'advance paid' | 'full paid';
   date: string;
@@ -80,7 +80,7 @@ const MyOrders = () => {
   const getStatusProgress = (status: string): number => {
     const statusMap: Record<string, number> = {
       'order confirmation': 25,
-      'baked': 50,
+      'Painting Ready': 50,
       'shipped': 75,
       'delivered': 100
     };
@@ -95,7 +95,7 @@ const MyOrders = () => {
         icon: <ShoppingBag className="h-4 w-4" />, 
         color: 'bg-blue-500' 
       },
-      'baked': { 
+      'Painting Ready': { 
         icon: <CalendarCheck className="h-4 w-4" />, 
         color: 'bg-amber-500' 
       },
@@ -116,7 +116,7 @@ const MyOrders = () => {
   const renderOrderStatusTracker = (currentStatus: string) => {
     const allStatuses = [
       { key: 'order confirmation', label: 'Order Received', icon: <ShoppingBag className="h-4 w-4" /> },
-      { key: 'baked', label: 'Baked', icon: <CalendarCheck className="h-4 w-4" /> },
+      { key: 'Painting Ready', label: 'Painting Ready', icon: <CalendarCheck className="h-4 w-4" /> },
       { key: 'shipped', label: 'Shipped', icon: <Truck className="h-4 w-4" /> },
       { key: 'delivered', label: 'Delivered', icon: <CheckCheck className="h-4 w-4" /> }
     ];

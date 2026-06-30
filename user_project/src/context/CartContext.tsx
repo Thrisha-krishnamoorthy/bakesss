@@ -4,7 +4,7 @@ import { useToast } from '../hooks/use-toast';
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (product: Product, quantity: number) => void;
+  addToCart: (product: Product, quantity: number, selectedSize?: string, selectedPrice?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -50,7 +50,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       ? parseFloat(item.quantity.toFixed(2)) // Keep decimal places for pastries
       : Math.floor(item.quantity);
     
-    const itemPrice = Math.round(item.product.price * quantity * 100) / 100;
+    // Use selectedPrice if available, otherwise use product price
+    const price = item.selectedPrice || item.product.price;
+    const itemPrice = Math.round(price * quantity * 100) / 100;
     return Math.round((total + itemPrice) * 100) / 100;
   }, 0);
 
@@ -75,7 +77,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     return Number.isInteger(quantity) && quantity >= 1;
   };
 
-  const addToCart = (product: Product, quantity: number) => {
+  const addToCart = (product: Product, quantity: number, selectedSize?: string, selectedPrice?: number) => {
     const validQuantity = product.category === 'pastries'
       ? parseFloat(quantity.toFixed(2)) // Keep decimal places for pastries
       : Math.floor(quantity);
@@ -92,7 +94,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
 
     setCartItems(prevItems => {
-      const existingItem = prevItems.find(item => item.product.id === product.id);
+      // For products with sizes, match both product ID and selected size
+      const existingItem = prevItems.find(item => 
+        item.product.id === product.id && 
+        (selectedSize ? item.selectedSize === selectedSize : !item.selectedSize)
+      );
       
       if (existingItem) {
         const newQuantity = product.category === 'pastries'
@@ -111,13 +117,19 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         }
 
         return prevItems.map(item =>
-          item.product.id === product.id
+          item.product.id === product.id && 
+          (selectedSize ? item.selectedSize === selectedSize : !item.selectedSize)
             ? { ...item, quantity: newQuantity }
             : item
         );
       }
 
-      return [...prevItems, { product, quantity: validQuantity }];
+      return [...prevItems, { 
+        product, 
+        quantity: validQuantity,
+        selectedSize,
+        selectedPrice
+      }];
     });
 
     toast({

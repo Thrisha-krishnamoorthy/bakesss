@@ -11,7 +11,7 @@ def generate_self_signed_cert(cert_file, key_file):
     cert.get_subject().C = "IN"
     cert.get_subject().ST = "Tamil Nadu"
     cert.get_subject().L = "Chennai"
-    cert.get_subject().O = "Baked Goods Hub"
+    cert.get_subject().O = "Painting Ready Goods Hub"
     cert.get_subject().OU = "Development"
     cert.get_subject().CN = "localhost"
     cert.set_serial_number(1000)
