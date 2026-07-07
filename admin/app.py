@@ -841,5 +841,12 @@ def update_payment_status(order_id):
 def serve_static(filename):
     return send_from_directory('.', filename)
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5001)
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5001))
+    app.run(
+        host="0.0.0.0",
+        port=port,
+        debug=False
+    )
