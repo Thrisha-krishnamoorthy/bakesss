@@ -85,8 +85,8 @@ const Contact = () => {
                   <div>
                     <h3 className="font-medium">Address</h3>
                     <p className="text-muted-foreground">
-                      123 Bakery Lane<br />
-                      Flourville, CA 90210
+                      NEW DIAMOND NAGAR <br />
+                      PUDUKKOTTAI ,TAMILNADU
                     </p>
                   </div>
                 </div>
@@ -95,7 +95,7 @@ const Contact = () => {
                   <Phone className="h-5 w-5 mr-3 text-primary flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-medium">Phone</h3>
-                    <p className="text-muted-foreground">(555) 123-4567</p>
+                    <p className="text-muted-foreground">9444224996</p>
                   </div>
                 </div>
                 
@@ -103,29 +103,13 @@ const Contact = () => {
                   <Mail className="h-5 w-5 mr-3 text-primary flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-medium">Email</h3>
-                    <p className="text-muted-foreground">hello@bakeryshop.com</p>
+                    <p className="text-muted-foreground">thrishuthrisha@gmail.com</p>
                   </div>
                 </div>
               </div>
             </div>
             
-            <div>
-              <h3 className="text-xl font-serif mb-4">Hours</h3>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span>Monday - Friday</span>
-                  <span>7:00 AM - 7:00 PM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Saturday</span>
-                  <span>8:00 AM - 8:00 PM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Sunday</span>
-                  <span>8:00 AM - 4:00 PM</span>
-                </div>
-              </div>
-            </div>
+            
           </div>
         </div>
       </main>

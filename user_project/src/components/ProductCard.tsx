@@ -9,9 +9,10 @@ import { Input } from './ui/input';
 
 interface ProductCardProps {
   product: Product;
+  hidePrice?: boolean;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, hidePrice = false }: ProductCardProps) => {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -82,7 +83,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       <div className="flex flex-col p-4">
         <h3 className="font-medium text-lg text-balance">{product.name}</h3>
         <p className="text-muted-foreground text-sm mt-1 line-clamp-2">{product.description}</p>
-        <div className="mt-2 font-semibold">{formatCurrency(product.price)}</div>
+        {!hidePrice && <div className="mt-2 font-semibold">{formatCurrency(product.price)}</div>}
         
         {/* Quantity input */}
         <div className="mt-3 flex items-center gap-2">

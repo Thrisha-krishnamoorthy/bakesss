@@ -244,7 +244,7 @@ const Index = () => {
                 ))
               ) : featuredProducts.length > 0 ? (
                 featuredProducts.slice(0, 3).map(product => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} hidePrice />
                 ))
               ) : (
                 <div className="col-span-full text-center py-8">
