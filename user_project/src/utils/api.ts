@@ -2,7 +2,7 @@ import { Product, Order, Customer, RegistrationData, LoginCredentials, AuthUser 
 
 // Use HTTP in development to avoid certificate issues
 //const API_URL = 'http://localhost:5000';
-const API_URL = 'https://6jmhvnsk-5000.inc1.devtunnels.ms/';
+const API_URL = 'https://bakess-2-1.onrender.com/';
 
 
 // Helper function to handle fetch with proper error handling
