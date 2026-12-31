@@ -1,8 +1,7 @@
 import { Product, Order, Customer, RegistrationData, LoginCredentials, AuthUser } from './types';
 
 // Use HTTP in development to avoid certificate issues
-//const API_URL = 'http://localhost:5000';
-const API_URL = 'http://127.0.0.1:5001';
+const API_URL = 'https://tanjore-paintings-1.onrender.com';
 
 
 // Helper function to handle fetch with proper error handling

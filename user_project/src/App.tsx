@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider } from "./context/AuthContext";
+import BackendWakeup from "./components/BackendWakeup";
 import Index from "./pages/Index";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
@@ -28,6 +29,7 @@ const App = () => (
         <CartProvider>
           <Toaster />
           <Sonner />
+          <BackendWakeup />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
